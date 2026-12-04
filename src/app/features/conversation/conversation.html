@@ -1,51 +1,112 @@
 <div class="flex h-dvh flex-col bg-slate-50 text-slate-900">
   <!-- Cabecera -->
-  <header class="border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
+  <header class="border-b border-emerald-700 bg-emerald-600 px-4 pt-4 shadow-sm">
     <div class="flex items-center justify-between gap-3">
       <div>
-        <h1 class="text-lg font-semibold text-slate-900">Fala Comigo</h1>
-        <p class="text-xs text-slate-500">Portugués brasileño para la vida diaria</p>
+        <div class="flex items-center gap-2">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 40 28"
+            role="img"
+            aria-label="Bandera de Brasil"
+            class="h-5 w-7 shrink-0 rounded-sm shadow-sm"
+          >
+            <rect width="40" height="28" rx="3" fill="#009739" />
+            <path d="M20 3 37 14 20 25 3 14Z" fill="#ffdf00" />
+            <circle cx="20" cy="14" r="6.5" fill="#002776" />
+            <path d="M14 12.7c4.2-1.1 8.6-.7 12 .9" fill="none" stroke="#fff" stroke-width="1.2" />
+            <circle cx="18" cy="12" r=".55" fill="#fff" />
+          </svg>
+          <h1 class="text-lg font-semibold text-white">Fala Comigo</h1>
+        </div>
+        <p class="text-xs text-white/85">Portugués brasileño para la vida diaria</p>
       </div>
       @if (activeView() === 'chat' && store.hasMessages()) {
         <button
           type="button"
           (click)="reset()"
-          class="rounded-full px-3 py-1.5 text-sm font-medium text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+          class="rounded-full px-3 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-700"
         >
           Reiniciar chat
         </button>
       }
     </div>
-    <nav class="mt-3 flex gap-2" aria-label="Secciones principales">
+    <nav
+      class="-mb-px mt-4 flex items-end gap-1 border-b border-emerald-500"
+      role="tablist"
+      aria-label="Secciones principales"
+    >
       <button
         type="button"
+        id="chat-tab"
+        role="tab"
         (click)="activeView.set('chat')"
-        [attr.aria-pressed]="activeView() === 'chat'"
-        class="rounded-full px-4 py-2 text-sm font-semibold transition"
-        [class.bg-emerald-700]="activeView() === 'chat'"
-        [class.text-white]="activeView() === 'chat'"
-        [class.bg-slate-100]="activeView() !== 'chat'"
-        [class.text-slate-700]="activeView() !== 'chat'"
+        [attr.aria-selected]="activeView() === 'chat'"
+        aria-controls="chat-panel"
+        class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-t-xl border border-b-0 px-4 py-2.5 text-sm font-semibold transition"
+        [class.border-slate-200]="activeView() === 'chat'"
+        [class.bg-slate-50]="activeView() === 'chat'"
+        [class.text-emerald-900]="activeView() === 'chat'"
+        [class.border-transparent]="activeView() !== 'chat'"
+        [class.bg-transparent]="activeView() !== 'chat'"
+        [class.text-white]="activeView() !== 'chat'"
+        [class.hover:bg-emerald-500]="activeView() !== 'chat'"
       >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          class="h-4 w-4 shrink-0"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M7.5 8.25h9m-9 3.75h5.25M12 21a9 9 0 1 0-7.5-4.02L3 21l4.8-1.5A8.96 8.96 0 0 0 12 21Z"
+          />
+        </svg>
         Chat libre
       </button>
       <button
         type="button"
+        id="plan-tab"
+        role="tab"
         (click)="activeView.set('plan')"
-        [attr.aria-pressed]="activeView() === 'plan'"
-        class="rounded-full px-4 py-2 text-sm font-semibold transition"
-        [class.bg-emerald-700]="activeView() === 'plan'"
-        [class.text-white]="activeView() === 'plan'"
-        [class.bg-slate-100]="activeView() !== 'plan'"
-        [class.text-slate-700]="activeView() !== 'plan'"
+        [attr.aria-selected]="activeView() === 'plan'"
+        aria-controls="plan-panel"
+        class="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-t-xl border border-b-0 px-4 py-2.5 text-sm font-semibold transition"
+        [class.border-slate-200]="activeView() === 'plan'"
+        [class.bg-slate-50]="activeView() === 'plan'"
+        [class.text-emerald-900]="activeView() === 'plan'"
+        [class.border-transparent]="activeView() !== 'plan'"
+        [class.bg-transparent]="activeView() !== 'plan'"
+        [class.text-white]="activeView() !== 'plan'"
+        [class.hover:bg-emerald-500]="activeView() !== 'plan'"
       >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          class="h-4 w-4 shrink-0"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M4.5 5.25h15v13.5h-15zM8 9h8M8 12.5h8M8 16h4"
+          />
+        </svg>
         Mi plan
       </button>
     </nav>
   </header>
 
   @if (activeView() === 'plan') {
-    <div class="flex-1 overflow-y-auto">
+    <div id="plan-panel" role="tabpanel" aria-labelledby="plan-tab" class="flex-1 overflow-y-auto">
       <app-learning-plan (practiceLesson)="openChat($event)" />
     </div>
   } @else {
@@ -67,7 +128,12 @@
     }
 
     <!-- Historial de mensajes -->
-    <main class="flex-1 space-y-3 overflow-y-auto px-4 py-6">
+    <main
+      id="chat-panel"
+      role="tabpanel"
+      aria-labelledby="chat-tab"
+      class="flex-1 space-y-3 overflow-y-auto px-4 py-6"
+    >
       @if (!store.hasMessages()) {
         <div class="flex h-full flex-col items-center justify-center text-center text-slate-400">
           <p class="text-base">Toca el micrófono o escribe tu primera pregunta.</p>
