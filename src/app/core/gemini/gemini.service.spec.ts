@@ -54,6 +54,29 @@ describe('GeminiService', () => {
     expect((requestInit.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
   });
 
+  it('incluye el contexto de aprendizaje sin reemplazar el comportamiento libre del chat', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      mockFetchResponse({
+        candidates: [{ content: { parts: [{ text: 'Posso explicar isso com mais detalhes.' }] } }],
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await service.generateReply(HISTORY, 'Nível atual: A2. Aula concluída: organizar planos.');
+
+    const [, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(requestInit.body as string) as {
+      systemInstruction: { parts: Array<{ text: string }> };
+      generationConfig: { maxOutputTokens: number };
+    };
+    const systemInstruction = body.systemInstruction.parts.map((part) => part.text).join('\n');
+
+    expect(systemInstruction).toContain('Aula concluída: organizar planos.');
+    expect(systemInstruction).toContain('Responda a perguntas livres');
+    expect(systemInstruction).toContain('não limite a resposta a poucas frases');
+    expect(body.generationConfig.maxOutputTokens).toBe(2048);
+  });
+
   it('envía audio inline y devuelve su transcripción', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       mockFetchResponse({

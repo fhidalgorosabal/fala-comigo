@@ -33,7 +33,7 @@ export class ConversationStore {
    * @param text Texto del usuario (se ignora si está vacío o si ya se está pensando).
    * @returns El texto de la respuesta del modelo, o null si no se envió/ falló.
    */
-  async send(text: string): Promise<string | null> {
+  async send(text: string, learningContext?: string): Promise<string | null> {
     const trimmed = text.trim();
     if (!trimmed || this._isThinking()) {
       return null;
@@ -44,11 +44,12 @@ export class ConversationStore {
     this._isThinking.set(true);
 
     try {
-      const reply = await this.gemini.generateReply(this._messages());
+      const reply = await this.gemini.generateReply(this._messages(), learningContext);
       this.append({ role: 'model', text: reply, timestamp: Date.now() });
       return reply;
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Error desconocido al hablar con Gemini.';
+      const message =
+        cause instanceof Error ? cause.message : 'Error desconocido al hablar con Gemini.';
       this._error.set(message);
       return null;
     } finally {

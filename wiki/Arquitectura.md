@@ -52,3 +52,19 @@ Texto: input → submitDraft() → ConversationStore.send() → GeminiService �
 - `GeminiService` envía `systemInstruction` (prompt centralizado) + historial
   mapeado a `contents` + `generationConfig` al endpoint
   `POST .../models/{model}:generateContent` con header `x-goog-api-key`.
+
+## Plan de aprendizaje y chat
+
+- `LearningPlanStore` guarda localmente el nivel elegido, la clase activa y las
+  clases completadas mediante Capacitor Preferences. No se crea una cuenta ni se
+  envía el progreso a un servidor.
+- El currículo se distribuye con la app. A2, B1 y B2 tienen situaciones cotidianas;
+  las clases principales habilitan la opción de avanzar, pero el cambio de nivel
+  siempre requiere una acción explícita del usuario. Las clases anteriores se
+  pueden volver a practicar.
+- El chat libre sigue disponible en todo momento. Recibe un resumen de las clases
+  marcadas como completadas y de la clase activa como contexto opcional, sin
+  restringir temas ni cantidad de preguntas. La API y su cuota siguen siendo el
+  límite externo de uso.
+- Las respuestas pueden ser más largas cuando se pide una explicación; el máximo
+  de salida configurado para Gemini es 2048 tokens.

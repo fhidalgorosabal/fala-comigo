@@ -74,6 +74,10 @@ npm run build -- --configuration development
 npx cap sync android
 ```
 
+El plan de aprendizaje se guarda localmente en el almacenamiento de la app mediante
+Capacitor Preferences. No se sincroniza entre dispositivos; al desinstalar la app o
+borrar sus datos se puede perder el progreso.
+
 Para ejecutar con un dispositivo conectado también puedes usar `npx cap run android`.
 El APK de depuración suele quedar en `android/app/build/outputs/apk/debug/app-debug.apk`.
 Verifica en Android que `RECORD_AUDIO` esté declarado y que el permiso se solicite

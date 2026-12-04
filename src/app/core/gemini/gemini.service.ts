@@ -69,7 +69,7 @@ export class GeminiService {
    * @returns El texto de la respuesta del modelo.
    * @throws Error si la API key no está configurada o la petición falla.
    */
-  async generateReply(history: readonly ChatMessage[]): Promise<string> {
+  async generateReply(history: readonly ChatMessage[], learningContext?: string): Promise<string> {
     if (!this.isConfigured()) {
       throw new Error(
         'API key de Gemini no configurada. Crea src/environments/environment.development.ts a partir del .example.',
@@ -77,9 +77,13 @@ export class GeminiService {
     }
 
     const url = `${GEMINI_API_BASE}/models/${encodeURIComponent(this.model)}:generateContent`;
+    const systemParts: GeminiPart[] = [{ text: SYSTEM_PROMPT }];
+    if (learningContext?.trim()) {
+      systemParts.push({ text: `Contexto de aprendizagem do usuário:\n${learningContext.trim()}` });
+    }
 
     const body: GeminiRequest = {
-      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      systemInstruction: { parts: systemParts },
       contents: this.toGeminiContents(history),
       generationConfig: GENERATION_CONFIG,
     };

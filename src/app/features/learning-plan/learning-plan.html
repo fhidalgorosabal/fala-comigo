@@ -1,0 +1,187 @@
+<section class="mx-auto w-full max-w-3xl space-y-5 px-4 py-5">
+  <div>
+    <p class="text-sm font-medium uppercase tracking-wide text-emerald-700">Tu ruta personal</p>
+    <h2 class="mt-1 text-2xl font-bold text-slate-900">Portugués para la vida diaria</h2>
+    <p class="mt-2 text-sm leading-6 text-slate-600">
+      Completa las clases principales y decide tú cuándo quieres avanzar. Puedes repetir una clase o
+      seguir preguntando en el chat cuando quieras.
+    </p>
+  </div>
+
+  @if (!store.ready()) {
+    <p class="rounded-xl bg-white p-4 text-sm text-slate-600" aria-live="polite">
+      Cargando tu progreso guardado…
+    </p>
+  }
+
+  @if (store.storageError(); as error) {
+    <p class="rounded-xl bg-red-50 p-4 text-sm text-red-700" role="alert">
+      No se pudo cargar o guardar el progreso: {{ error }}
+    </p>
+  }
+
+  <div class="flex gap-2 overflow-x-auto pb-1" aria-label="Niveles disponibles">
+    @for (level of levels; track level) {
+      @if (levels.indexOf(level) <= levels.indexOf(store.currentLevel())) {
+        <button
+          type="button"
+          (click)="selectLevel(level)"
+          [attr.aria-pressed]="selectedLevel() === level"
+          class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition"
+          [class.bg-emerald-700]="selectedLevel() === level"
+          [class.text-white]="selectedLevel() === level"
+          [class.bg-white]="selectedLevel() !== level"
+          [class.text-slate-700]="selectedLevel() !== level"
+        >
+          {{ level }}
+          @if (level === store.currentLevel()) {
+            <span class="ml-1 text-xs">(actual)</span>
+          }
+        </button>
+      }
+    }
+  </div>
+
+  @if (selectedLevel() === store.currentLevel()) {
+    <div class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p class="font-semibold text-emerald-950">Nivel {{ store.currentLevel() }}</p>
+          <p class="mt-1 text-sm text-emerald-900">
+            {{ store.completedRequiredCount() }} de {{ store.requiredLessons().length }} clases
+            principales completadas
+          </p>
+        </div>
+        <span class="text-lg font-bold text-emerald-800">
+          {{
+            store.requiredLessons().length
+              ? (store.completedRequiredCount() / store.requiredLessons().length) * 100
+              : 0
+          }}%
+        </span>
+      </div>
+      <div class="mt-3 h-2 overflow-hidden rounded-full bg-emerald-100">
+        <div
+          class="h-full rounded-full bg-emerald-600 transition-all"
+          [style.width.%]="
+            store.requiredLessons().length
+              ? (store.completedRequiredCount() / store.requiredLessons().length) * 100
+              : 0
+          "
+        ></div>
+      </div>
+    </div>
+  }
+
+  <div class="space-y-3">
+    @for (lesson of lessonsFor(selectedLevel()); track lesson.id) {
+      <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="font-semibold text-slate-900">{{ lesson.title }}</h3>
+              @if (lesson.required) {
+                <span
+                  class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900"
+                >
+                  Principal
+                </span>
+              } @else {
+                <span
+                  class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600"
+                >
+                  Extra
+                </span>
+              }
+              @if (isCompleted(lesson.id)) {
+                <span
+                  class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800"
+                >
+                  Completada
+                </span>
+              }
+            </div>
+            <p class="mt-2 text-sm text-slate-600">{{ lesson.situation }}</p>
+            <p class="mt-2 text-sm text-slate-800">
+              <span class="font-medium">Objetivo:</span> {{ lesson.objective }}
+            </p>
+            <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Frases para usar
+            </p>
+            <ul class="mt-1 flex flex-wrap gap-2">
+              @for (phrase of lesson.usefulPhrases; track phrase) {
+                <li class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700">
+                  {{ phrase }}
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          @if (levels.indexOf(lesson.level) <= levels.indexOf(store.currentLevel())) {
+            <button
+              type="button"
+              (click)="chooseLesson(lesson.id)"
+              [disabled]="!store.ready() || !!store.storageError()"
+              class="rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+            >
+              Practicar en el chat
+            </button>
+            <button
+              type="button"
+              (click)="toggleCompleted(lesson.id)"
+              [disabled]="!store.ready() || !!store.storageError()"
+              class="rounded-full border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            >
+              {{ isCompleted(lesson.id) ? 'Marcar para repasar' : 'Marcar como completada' }}
+            </button>
+          } @else {
+            <p class="text-sm text-slate-500">
+              Completa las clases principales de {{ store.currentLevel() }} para desbloquear este
+              nivel.
+            </p>
+          }
+        </div>
+      </article>
+    }
+  </div>
+
+  @if (selectedLevel() === store.currentLevel() && store.nextLevel()) {
+    <div class="rounded-2xl border border-slate-200 bg-white p-4">
+      @if (store.canAdvance()) {
+        <h3 class="font-semibold text-slate-900">
+          Ya cubriste lo principal de {{ store.currentLevel() }}
+        </h3>
+        <p class="mt-1 text-sm text-slate-600">
+          Puedes seguir practicando este nivel o pasar cuando te sientas listo. Las clases
+          completadas seguirán disponibles.
+        </p>
+        <button
+          type="button"
+          (click)="advance()"
+          [disabled]="!!store.storageError()"
+          class="mt-4 rounded-full bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
+        >
+          Decido pasar a {{ store.nextLevel() }}
+        </button>
+      } @else {
+        <p class="text-sm text-slate-600">
+          Al completar las clases principales se habilitará la opción de pasar. Tú decides si
+          avanzas o sigues practicando.
+        </p>
+      }
+    </div>
+  }
+
+  @if (
+    selectedLevel() === store.currentLevel() &&
+    !store.nextLevel() &&
+    store.completedRequiredCount() === store.requiredLessons().length
+  ) {
+    <p class="rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm text-emerald-950">
+      Completaste las clases principales disponibles de {{ store.currentLevel() }}. Puedes volver a
+      cualquiera de ellas o seguir conversando libremente en el chat.
+    </p>
+  }
+</section>

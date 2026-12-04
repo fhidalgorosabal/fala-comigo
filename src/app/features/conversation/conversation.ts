@@ -3,7 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 import { ConversationStore } from '../../core/conversation/conversation.store';
+import type { LearningLesson } from '../../core/learning-plan/learning-curriculum';
+import { LearningPlanStore } from '../../core/learning-plan/learning-plan.store';
 import { SPEECH_INPUT, SPEECH_OUTPUT } from '../../core/speech/speech.tokens';
+import { LearningPlan } from '../learning-plan/learning-plan';
 
 /** Idioma de trabajo de la app: portugués brasileño. */
 const LANG = 'pt-BR';
@@ -16,7 +19,7 @@ const LANG = 'pt-BR';
  */
 @Component({
   selector: 'app-conversation',
-  imports: [FormsModule],
+  imports: [FormsModule, LearningPlan],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './conversation.html',
 })
@@ -25,6 +28,8 @@ export class Conversation {
   private readonly speechOutput = inject(SPEECH_OUTPUT);
 
   protected readonly store = inject(ConversationStore);
+  protected readonly learningPlan = inject(LearningPlanStore);
+  protected readonly activeView = signal<'chat' | 'plan'>('chat');
 
   /** true mientras el micrófono está escuchando. */
   protected readonly isListening = signal(false);
@@ -62,6 +67,15 @@ export class Conversation {
     }
     this.draft.set('');
     await this.sendAndSpeak(text);
+  }
+
+  protected async openChat(lesson: LearningLesson): Promise<void> {
+    this.activeView.set('chat');
+    this.draft.set('');
+    this.speechOutput.cancel();
+    await this.sendAndSpeak(
+      `Empecemos la práctica de "${lesson.title}". Haz el papel de la otra persona en esa situación y comienza con una pregunta breve en portugués brasileño.`,
+    );
   }
 
   /** Reinicia la conversación y detiene voz en curso. */
@@ -144,7 +158,8 @@ export class Conversation {
 
   /** Envía el texto a Gemini y reproduce la respuesta por voz. */
   private async sendAndSpeak(text: string): Promise<void> {
-    const reply = await this.store.send(text);
+    await this.learningPlan.initialize();
+    const reply = await this.store.send(text, this.learningPlan.chatContext());
     if (reply && this.speechOutput.isSupported()) {
       try {
         await this.speechOutput.speak(reply, { lang: LANG });

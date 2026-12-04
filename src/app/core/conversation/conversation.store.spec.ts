@@ -19,13 +19,17 @@ describe('ConversationStore', () => {
   it('añade el mensaje del usuario y la respuesta del modelo', async () => {
     generateReply.mockResolvedValue('Oi! Tudo bem?');
 
-    const reply = await store.send('Olá');
+    const reply = await store.send('Olá', 'Nível atual: A2');
 
     expect(reply).toBe('Oi! Tudo bem?');
     const messages = store.messages();
     expect(messages).toHaveLength(2);
     expect(messages[0]).toMatchObject({ role: 'user', text: 'Olá' });
     expect(messages[1]).toMatchObject({ role: 'model', text: 'Oi! Tudo bem?' });
+    expect(generateReply).toHaveBeenCalledWith(
+      [expect.objectContaining({ role: 'user', text: 'Olá' })],
+      'Nível atual: A2',
+    );
     expect(store.isThinking()).toBe(false);
     expect(store.error()).toBeNull();
   });
