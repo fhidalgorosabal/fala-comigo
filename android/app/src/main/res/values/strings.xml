@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Fala Comigo</string>
+    <string name="title_activity_main">Fala Comigo</string>
+    <string name="package_name">com.fernandev.falacomigo</string>
+    <string name="custom_url_scheme">com.fernandev.falacomigo</string>
+</resources>

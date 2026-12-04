@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <path
+    fill="#ffffff"
+    d="M356 224h312c73 0 132 59 132 132v192c0 73-59 132-132 132H452l-112 78c-21 15-49-6-40-30l27-68c-73-14-127-78-127-155V356c0-73 59-132 132-132h24Z"
+  />
+  <path
+    fill="#047857"
+    d="M512 323c-52 0-94 42-94 94v112c0 52 42 94 94 94s94-42 94-94V417c0-52-42-94-94-94Z"
+  />
+  <path
+    fill="none"
+    stroke="#047857"
+    stroke-linecap="round"
+    stroke-width="32"
+    d="M357 474a155 155 0 0 0 310 0"
+  />
+  <path
+    fill="none"
+    stroke="#047857"
+    stroke-linecap="round"
+    stroke-width="32"
+    d="M512 624v55m-98 0h196"
+  />
+  <path
+    fill="none"
+    stroke="#f59e0b"
+    stroke-linecap="round"
+    stroke-width="18"
+    d="M478 414v94m34-122v150m34-117v84"
+  />
+</svg>
