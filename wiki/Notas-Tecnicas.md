@@ -6,8 +6,6 @@
   El target de test apunta a `fala-comigo:build:test`, que no aplica `fileReplacements`.
 - **Interactions API**: Google la recomienda, pero `generateContent` sigue siendo válido.
   Migrar sería un trabajo aparte; no es necesario ahora.
-- **Web Speech**: requiere `https` o `localhost` y navegador compatible (Chrome/Edge).
-  Firefox no soporta `SpeechRecognition` (el botón de micrófono no aparece).
-- **NgZone**: la Web Speech Recognition API dispara eventos fuera de la zona de Angular;
-  por eso las emisiones del Observable se envuelven en `NgZone.run` para que los signals
-  y la detección de cambios reaccionen.
+- **Entrada de voz**: usa `MediaRecorder` para grabar y Gemini para transcribir, en lugar
+  de depender de `SpeechRecognition` del navegador. Requiere `https` o `localhost`,
+  permiso de micrófono y conexión a internet; el audio se envía a Gemini.

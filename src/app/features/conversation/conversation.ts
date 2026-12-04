@@ -30,15 +30,19 @@ export class Conversation {
   protected readonly isListening = signal(false);
   /** Transcripción parcial mientras se habla. */
   protected readonly interimTranscript = signal('');
+  /** true mientras el audio grabado se transcribe con Gemini. */
+  protected readonly isTranscribing = signal(false);
+  /** Error de acceso al micrófono o de transcripción. */
+  protected readonly speechError = signal<string | null>(null);
   /** Texto del input de fallback. */
   protected readonly draft = signal('');
 
-  /** true si la plataforma soporta reconocimiento de voz. */
+  /** true si la plataforma permite grabar audio desde el micrófono. */
   protected readonly speechSupported = this.speechInput.isSupported();
 
   private listenSub: Subscription | null = null;
 
-  /** Alterna entre empezar y detener la escucha por voz. */
+  /** Alterna entre empezar y detener la grabación. */
   protected toggleListening(): void {
     if (this.isListening()) {
       this.stopListening();
@@ -49,6 +53,9 @@ export class Conversation {
 
   /** Envía el texto del input de fallback. */
   protected async submitDraft(): Promise<void> {
+    if (this.isTranscribing()) {
+      return;
+    }
     const text = this.draft().trim();
     if (!text) {
       return;
@@ -59,24 +66,33 @@ export class Conversation {
 
   /** Reinicia la conversación y detiene voz en curso. */
   protected reset(): void {
-    this.stopListening();
+    this.cancelListening();
     this.speechOutput.cancel();
+    this.speechError.set(null);
     this.store.reset();
   }
 
   private startListening(): void {
     if (!this.speechSupported) {
+      this.speechError.set('La grabación de audio no está soportada en este navegador.');
       return;
     }
+    console.info(`[FalaComigo][STT] Iniciando grabación (${LANG}).`);
     // Silencia cualquier respuesta hablándose antes de escuchar.
     this.speechOutput.cancel();
+    this.speechError.set(null);
     this.interimTranscript.set('');
+    this.isTranscribing.set(false);
     this.isListening.set(true);
 
     let finalTranscript = '';
 
     this.listenSub = this.speechInput.listen(LANG).subscribe({
       next: (result) => {
+        console.info('[FalaComigo][STT] Resultado recibido.', {
+          isFinal: result.isFinal,
+          characters: result.transcript.length,
+        });
         if (result.isFinal) {
           finalTranscript += result.transcript;
           this.interimTranscript.set('');
@@ -84,26 +100,46 @@ export class Conversation {
           this.interimTranscript.set(result.transcript);
         }
       },
-      error: () => {
+      error: (error: unknown) => {
+        console.error('[FalaComigo][STT] Falló la transcripción del audio.', error);
         this.isListening.set(false);
+        this.isTranscribing.set(false);
         this.interimTranscript.set('');
+        this.speechError.set(
+          error instanceof Error ? error.message : 'No se pudo procesar el audio.',
+        );
+        this.listenSub = null;
       },
       complete: () => {
         this.isListening.set(false);
+        this.isTranscribing.set(false);
         this.interimTranscript.set('');
         const text = finalTranscript.trim();
         if (text) {
+          console.info('[FalaComigo][STT] Transcripción final lista; enviando a Gemini.', {
+            characters: text.length,
+          });
           void this.sendAndSpeak(text);
         }
+        this.listenSub = null;
       },
     });
   }
 
   private stopListening(): void {
+    console.info('[FalaComigo][STT] Solicitando detener la grabación.');
+    this.isListening.set(false);
+    this.isTranscribing.set(true);
     this.speechInput.stop();
+  }
+
+  private cancelListening(): void {
     this.listenSub?.unsubscribe();
     this.listenSub = null;
+    this.speechInput.stop();
     this.isListening.set(false);
+    this.isTranscribing.set(false);
+    this.interimTranscript.set('');
   }
 
   /** Envía el texto a Gemini y reproduce la respuesta por voz. */

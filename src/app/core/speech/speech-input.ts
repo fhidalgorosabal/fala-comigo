@@ -13,7 +13,7 @@ export interface SpeechRecognitionResult {
 /**
  * Abstracción de la ENTRADA de voz (speech-to-text).
  *
- * Permite intercambiar la implementación (Web Speech API en el navegador,
+ * Permite intercambiar la implementación (transcripción con Gemini en web,
  * o un plugin nativo de Capacitor en Android) sin tocar la lógica de la app.
  */
 export interface SpeechInput {

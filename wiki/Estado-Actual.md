@@ -4,7 +4,7 @@
 |------|--------|
 | Fundación (entornos, tipos, prompt, interfaces de voz) | ✅ Hecho |
 | Servicio Gemini (`fetch` REST) | ✅ Hecho y funcionando |
-| Voz Web (STT/TTS) | ✅ Implementado |
+| Voz (MediaRecorder + transcripción Gemini / TTS navegador) | ✅ Implementado |
 | UI de chat (signals + Tailwind) | ✅ Hecho |
 | Tests | ✅ 10/10 passing |
 | **Chat por TEXTO** | ✅ **Funciona** |

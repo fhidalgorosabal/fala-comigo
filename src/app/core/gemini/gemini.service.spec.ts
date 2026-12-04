@@ -54,6 +54,46 @@ describe('GeminiService', () => {
     expect((requestInit.headers as Record<string, string>)['x-goog-api-key']).toBe('test-key');
   });
 
+  it('envía audio inline y devuelve su transcripción', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      mockFetchResponse({
+        candidates: [{ content: { parts: [{ text: 'Hola, ¿qué tal?' }] } }],
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const audio = new Blob([new Uint8Array([72, 105])], {
+      type: 'audio/webm;codecs=opus',
+    });
+
+    const transcript = await service.transcribeAudio(audio, 'pt-BR');
+
+    expect(transcript).toBe('Hola, ¿qué tal?');
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const body = JSON.parse(requestInit.body as string) as {
+      contents: Array<{
+        parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }>;
+      }>;
+    };
+    expect(body.contents[0].parts[0].text).toContain('español');
+    expect(body.contents[0].parts[0].text).toContain('No traduzcas al portugués');
+    expect(body.contents[0].parts[0].text).toContain('ni asumas que el audio está en pt-BR');
+    expect(body.contents[0].parts[1].inlineData).toEqual({
+      mimeType: 'audio/webm',
+      data: btoa('Hi'),
+    });
+  });
+
+  it('rechaza grabaciones vacías sin llamar a Gemini', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      service.transcribeAudio(new Blob([], { type: 'audio/webm' }), 'pt-BR'),
+    ).rejects.toThrow(/vacía/i);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('lanza error cuando la API key no está configurada', async () => {
     (environment.gemini as { apiKey: string }).apiKey = '';
     // Se necesita una instancia nueva que lea la key vacía.

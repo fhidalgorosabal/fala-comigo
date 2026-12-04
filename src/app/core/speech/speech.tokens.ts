@@ -1,8 +1,8 @@
 import { InjectionToken } from '@angular/core';
 
+import { GeminiSpeechInput } from './gemini-speech-input';
 import type { SpeechInput } from './speech-input';
 import type { SpeechOutput } from './speech-output';
-import { WebSpeechInput } from './web/web-speech-input';
 import { WebSpeechOutput } from './web/web-speech-output';
 
 /**
@@ -14,7 +14,7 @@ import { WebSpeechOutput } from './web/web-speech-output';
  */
 export const SPEECH_INPUT = new InjectionToken<SpeechInput>('SPEECH_INPUT', {
   providedIn: 'root',
-  factory: () => new WebSpeechInput(),
+  factory: () => new GeminiSpeechInput(),
 });
 
 export const SPEECH_OUTPUT = new InjectionToken<SpeechOutput>('SPEECH_OUTPUT', {
